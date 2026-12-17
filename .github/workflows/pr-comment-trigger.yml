@@ -11,14 +11,10 @@ on:
 jobs:
   comment-check:
     runs-on: ubuntu-latest
-    if: ${{ (github.event.comment.author_association == 'OWNER' ||
-             github.event.comment.author_association == 'MEMBER' ||
-             github.event.comment.author_association == 'COLLABORATOR') &&
-           github.event.issue.pull_request &&
-           startsWith(github.event.comment.body, '/test ') }}
+    if: ${{ (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR') && github.event.issue.pull_request && startsWith(github.event.comment.body, '/test ') }}
     steps:
       - name: Parse comment and trigger E2E tests
-        uses: actions/github-script@v7
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # ratchet:actions/github-script@v9
         with:
           script: |
             const prNumber = context.payload.issue.number;
@@ -28,12 +24,14 @@ jobs:
             const commentBody = context.payload.comment.body.trim();
             const suiteMatch = commentBody.match(/^\/test\s+([a-zA-Z0-9/_-]+)/);
             if (!suiteMatch) {
+
               throw new Error('Comment must be in the format: /test <suite> (alphanumeric, /, _, - only)');
             }
             const suite = suiteMatch[1];
 
             await github.rest.actions.createWorkflowDispatch({
               owner: owner,
+
               repo: repo,
               workflow_id: 'e2e.yml',
               ref: context.ref,
@@ -47,3 +45,5 @@ jobs:
                 core.setFailed(`create workflow_dispatch received status code ${response.status}`);
               }
             });
+
+
