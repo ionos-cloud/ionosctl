@@ -3,7 +3,7 @@ permissions:
   contents: read
 on:
   issues:
-    types: [ opened, reopened ]
+    types: [opened, reopened]
 
 jobs:
   build:
